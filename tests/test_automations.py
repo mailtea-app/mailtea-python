@@ -45,6 +45,68 @@ class AutomationsTest(unittest.TestCase):
             json.loads(call["body"]), {"publication_id": "pub_1", "steps": STEPS}
         )
 
+    def test_preview_step_posts_step_in_body(self):
+        client, t = self._client(
+            [
+                {
+                    "json": {
+                        "object": "automation_step_preview",
+                        "subject": "Hi Ada",
+                        "variables": {"name": {"value": "Ada", "source": "event"}},
+                        "warnings": [],
+                    }
+                }
+            ]
+        )
+        step = {
+            "type": "send_email",
+            "config": {
+                "template_id": "tpl_1",
+                "variables": {"name": {"var": "event.properties.name", "default": "friend"}},
+            },
+        }
+        result = client.automations.preview_step(
+            publication_id="pub_1",
+            step=step,
+            contact_id="con_1",
+            trigger={"type": "event", "key": "signup"},
+            event={"name": "signup", "properties": {"name": "Ada"}},
+            variant="pro",
+        )
+        self.assertEqual(result["variables"]["name"]["source"], "event")
+        call = t.calls[0]
+        self.assertEqual(call["method"], "POST")
+        self.assertEqual(call["url"], "https://api.mailtea.app/v1/automations/preview-step")
+        self.assertEqual(
+            json.loads(call["body"]),
+            {
+                "publication_id": "pub_1",
+                "step": step,
+                "contact_id": "con_1",
+                "trigger": {"type": "event", "key": "signup"},
+                "event": {"name": "signup", "properties": {"name": "Ada"}},
+                "variant": "pro",
+            },
+        )
+
+    def test_preview_step_variant_none_sends_json_null_and_omitted_sends_nothing(self):
+        client, t = self._client([{"json": {"object": "automation_step_preview"}}] * 2)
+        step = {"type": "send_email", "config": {"template_id": "tpl_1"}}
+        client.automations.preview_step(publication_id="pub_1", step=step, variant=None)
+        client.automations.preview_step(publication_id="pub_1", step=step)
+        self.assertIn("variant", json.loads(t.calls[0]["body"]))
+        self.assertIsNone(json.loads(t.calls[0]["body"])["variant"])
+        self.assertNotIn("variant", json.loads(t.calls[1]["body"]))
+
+    def test_preview_step_force_default_sends_json_null(self):
+        client, t = self._client([{"json": {"object": "automation_step_preview"}}])
+        step = {"type": "send_email", "config": {"template_id": "tpl_1"}}
+        client.automations.preview_step(publication_id="pub_1", step=step, force_default=True)
+        body = json.loads(t.calls[0]["body"])
+        self.assertIn("variant", body)
+        self.assertIsNone(body["variant"])
+        self.assertNotIn("force_default", body)
+
     def test_create_posts_publication_id_in_body_without_query(self):
         client, t = self._client([{"json": {"object": "automation", "id": "auto_1"}}])
         client.automations.create(publication_id="pub_1", name="Welcome", steps=STEPS)

@@ -90,6 +90,7 @@ Python reserved words (`from_=` → `"from"`).
 | `api_keys.current()` | Describe the key in use: team, publication and its `receiving_domain`, scopes, mode, plan limits (any key may call it) |
 | `automations.create / list / get / update / delete` | Manage automation graphs (`steps` + optional `connections`) |
 | `automations.validate(params)` | Dry-run a graph → `{"valid", "issues"}` (no automation needed) |
+| `automations.preview_step(params)` | Render what a `send_email` step would send for a contact and a sample event (published template, nothing sent) → `{"subject", "html", "text", "variables", "warnings"}`; check each variable's `source` before activating; pass `variant="<key>"` to force one of the step's `config.variants`, or `force_default=True` (same as `variant=None`) for its own template |
 | `automations.activate / pause / archive` | Lifecycle (`cancel_runs` defaults **false** on pause, **true** on archive) |
 | `automations.versions(id, ...)` / `automations.version(id, version, ...)` | List stored versions; retrieve one with its graph |
 | `automations.metrics(id, params=None)` | Per-step funnel counts and branch splits (test runs excluded) |

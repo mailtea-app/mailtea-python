@@ -2,6 +2,11 @@
 
 All notable changes to the `mailtea` Python package are documented here.
 
+## Unreleased
+
+- Added: `automations.preview_step(variant=...)` forces one of a `send_email` step's `config.variants` (omitted picks like a real send; an explicit `variant=None` forces the step's own template), and the response carries `variant` (`matched`, `forced`, `available`). `config.variants` is documented on the method.
+- Added: `automations.preview_step(...)` renders what a `send_email` step would send for a contact and a sample event (`POST /v1/automations/preview-step`, needs `automations:read`). It uses the published template and the worker's own variable resolution, sends nothing, and returns `subject`, `html`, `text`, each variable with its `source`, and `warnings`. A mistyped `{"var": "event.properties.x"}` mapping shows as `source: "missing"` or a warning before you activate. Warning codes include `subject_empty` and `contact_not_active`; The key also needs `templates:read`, and `contact_id` needs `contacts:read` (403 otherwise; unknown contact is 404 `contact_not_found`). `trigger={"type", "key"}` (the trigger_type and the trigger step's key) seeds `steps.<key>.event`. Raises on 400 `unsupported_step_type`, 404 `template_not_found`, 422 `template_not_published`.
+
 ## 0.23.0 (2026-10-16)
 
 - Changed (API): `emails.inbound.reply` passes `to` and `headers` through as it always did, but the API now acts on them instead of dropping them: a `to` naming anyone the original did not carry raises on a 422 `reply_target_not_allowed`, and any header other than `Auto-Submitted` and `X-Auto-Response-Suppress` raises on a 400. The docstring documents both and the plan-limit `code` values.

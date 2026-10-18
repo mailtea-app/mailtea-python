@@ -38,6 +38,47 @@ class Automations:
         ``{"object": "automation_validation", "valid": ..., "issues": [...]}``."""
         return self._request("POST", "/v1/automations/validate", _body(params, kwargs))
 
+    def preview_step(self, params: Optional[Dict[str, Any]] = None, **kwargs: Any) -> Dict[str, Any]:
+        """Render what a ``send_email`` step would send, without sending
+        anything. Takes ``publication_id`` and ``step`` (``{"type": "send_email",
+        "config": {"template_id", "subject"?, "variables"?, "variants"?}}``), plus optional ``variant`` (omit it to preview the real pick; a key forces that variant; an explicit ``variant=None`` or ``force_default=True`` sends JSON null and forces the step's own template),
+        ``contact_id``, ``trigger`` (``{"type", "key"?}``: the trigger_type and the
+        trigger step's key in the graph, not an event name; seeds ``steps.<key>.event`` like a real run) and ``event`` (``{"name", "properties"?}``). A
+        ``variables`` value is a literal string or a mapping ``{"var":
+        "event.properties.x", "default": "..."}`` read at send time.
+
+        ``config.variants`` is a list (max 10) of ``{"key", "label"?, "when"
+        (the condition step's rule DSL), "template_id", "subject"?,
+        "variables"?}``. The first matching ``when`` wins, else the step's own
+        template; a variant's ``variables`` replaces the default mapping when
+        present and inherits it when absent. The response gains ``variant``:
+        ``{"matched": key | None, "forced": bool, "available": [keys]}``.
+        ``matched`` is what the automation would really pick; ``forced`` means
+        the email shown is the ``variant`` you requested (unknown key: 400
+        ``variant_not_found``). Validation codes ``too_many_variants``,
+        ``invalid_variant_key``, ``duplicate_variant_key``.
+
+        Uses the template's published version and the worker's own variable
+        resolution. Returns ``{"object": "automation_step_preview",
+        "template_id", "template_version", "subject", "html", "text",
+        "variables", "warnings"}``, where ``variables`` maps each name to
+        ``{"value", "source"}`` (``event``/``contact``/``steps``/``literal``/
+        ``default``/``missing``). A ``missing`` source or any warning means a
+        mapping needs fixing before :meth:`activate`. Warning codes (an open set) are
+        ``variable_unresolved``, ``variable_unmapped``, ``mapping_unused`` (with
+        ``key``), ``subject_empty`` (also when the subject renders empty) and
+        ``contact_not_active``, ``variant_rule_needs_run`` (a variant rule needs run state the preview lacks; force it with ``variant``); ``variable_unresolved`` can carry ``source:
+        "default"``. The key also needs ``templates:read``, and ``contact_id``
+        needs ``contacts:read`` (403 otherwise; unknown contact is a 404
+        ``contact_not_found``). Raises on a 400
+        ``unsupported_step_type``, 404 ``template_not_found`` or 422
+        ``template_not_published``."""
+        force_default = kwargs.pop("force_default", False)
+        body = _body(params, kwargs)
+        if force_default:
+            body["variant"] = None
+        return self._request("POST", "/v1/automations/preview-step", body)
+
     def create(self, params: Optional[Dict[str, Any]] = None, **kwargs: Any) -> Dict[str, Any]:
         """Create an automation. Takes ``publication_id``, ``name`` and
         ``steps``, plus optional ``description``, ``connections``,
