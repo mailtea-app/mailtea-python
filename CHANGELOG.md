@@ -2,8 +2,9 @@
 
 All notable changes to the `mailtea` Python package are documented here.
 
-## Unreleased
+## 0.24.0 (2026-11-02)
 
+- Changed (API): `emails.list`, `emails.get` and the `emails.inbound` reads need `issues:read`, `contacts:read` or `issues:send`; every preset that read mail before still does, and `drafts_only` stays refused. A key without one now raises on 403.
 - Changed (API): `emails.list`, `emails.get` and the `emails.inbound` reads raise on 403 for a key that holds `issues:write` but neither `issues:send` nor `contacts:read` (the `drafts_only` shape); an `issues:read` key reads them as before. `segments.list` and `segments.get` accept `issues:write` too and return `query_filter: None` to a key without `contacts:read`.
 - Added: `api_keys.create` documents `permission="drafts_only"`: a key that writes and previews drafts but can never send, schedule or test send, and cannot read contacts. The value was passed through already.
 - Added: `automations.preview_step(variant=...)` forces one of a `send_email` step's `config.variants` (omitted picks like a real send; an explicit `variant=None` forces the step's own template), and the response carries `variant` (`matched`, `forced`, `available`). `config.variants` is documented on the method.
