@@ -2,6 +2,10 @@
 
 All notable changes to the `mailtea` Python package are documented here.
 
+## Unreleased
+
+- Changed: `api_keys.create` documents `permission="drafts_and_templates"`, a `drafts_only` key that can also create, edit and publish templates and never sends.
+
 ## 0.24.0 (2026-11-02)
 
 - Changed (API): `emails.list`, `emails.get` and the `emails.inbound` reads need `issues:read`, `contacts:read` or `issues:send`; every preset that read mail before still does, and `drafts_only` stays refused. A key without one now raises on 403.

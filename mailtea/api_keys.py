@@ -23,9 +23,11 @@ class ApiKeys:
         """Create an API key. The ``token`` is returned ONCE — store it securely.
 
         Takes ``name``, optional ``permission`` (``"full_access"``,
-        ``"sending_access"`` or ``"drafts_only"``), optional ``domain_id``, and
-        optional ``mode``. A ``"drafts_only"`` key writes and previews drafts but
-        can never send, schedule or test send, and cannot read contacts.
+        ``"sending_access"``, ``"drafts_only"`` or ``"drafts_and_templates"``),
+        optional ``domain_id``, and optional ``mode``. A ``"drafts_only"`` key
+        writes and previews drafts but can never send, schedule or test send, and
+        cannot read contacts. ``"drafts_and_templates"`` adds creating, editing
+        and publishing templates, and still never sends.
         Accepts a wire-format dict, keyword arguments, or both.
 
         ``mode`` is ``"live"`` (the default) or ``"test"``. A test key is prefixed
