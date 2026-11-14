@@ -113,6 +113,11 @@ class Posts:
 
         Takes ``recipients`` (up to 10), ``from`` (must use a verified domain),
         and optional ``reply_to``. Returns ``{"sent_to": [...], "failed_to": [...]}``.
+
+        In a team's first 7 days every recipient must be a verified member of
+        the team (raises on a 403, reason ``test_send_recipient_restricted``).
+        A team can send at most 50 test copies in any rolling hour, one per
+        recipient (raises on a 429, reason ``test_send_rate_limited``).
         """
         return self._request(
             "POST", "/v1/posts/" + quote(str(id), safe="") + "/test", _body(params, kwargs)
