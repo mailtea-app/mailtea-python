@@ -37,19 +37,42 @@ class Domains:
         self.claims = DomainClaims(request)
 
     def create(self, params: Optional[Dict[str, Any]] = None, **kwargs: Any) -> Dict[str, Any]:
-        """Register a domain. The response ``records`` lists the DNS records to add."""
+        """Register a domain. The response ``records`` lists the DNS records to add.
+
+        Each record has ``found_value`` and ``next_step``; see :meth:`get`.
+        """
         return self._request("POST", "/v1/domains", _body(params, kwargs))
 
     def list(self, params: Optional[Dict[str, Any]] = None, **kwargs: Any) -> Dict[str, Any]:
         return self._request("GET", "/v1/domains" + _query(_body(params, kwargs)))
 
     def get(self, id: str, params: Optional[Dict[str, Any]] = None, **kwargs: Any) -> Dict[str, Any]:
+        """Retrieve a domain, including its DNS ``records``.
+
+        Each record carries ``found_value`` (what Mailtea last found in DNS for
+        it, or ``None`` when it has not looked or found nothing) and
+        ``next_step`` (one plain sentence on what to do next, or ``None`` when
+        nothing is needed). When the domain is not verified, read ``next_step``
+        and relay it. An email domain Mailtea has checked also gets a ``DMARC``
+        record (``purpose`` ``"dmarc"``) as the LAST entry: a recommendation,
+        ``"verified"`` when a DMARC record already exists and ``"recommended"``
+        (never ``"pending"``) when none was found. Never replace an existing
+        DMARC record with its starting value. Do not wait for every record to
+        read ``"verified"``: optional records (the receiving MX and tracking)
+        may stay pending and DMARC ``"recommended"``, so go by the domain's own
+        ``status``.
+        """
         return self._request(
             "GET", "/v1/domains/" + quote(str(id), safe="") + _query(_body(params, kwargs))
         )
 
     def verify(self, id: str, params: Optional[Dict[str, Any]] = None, **kwargs: Any) -> Dict[str, Any]:
-        """Verify a domain via its DNS records; ``status`` becomes ``"verified"``."""
+        """Verify a domain via its DNS records; ``status`` becomes ``"verified"``.
+
+        ``records`` carry ``found_value`` and ``next_step`` as on :meth:`get`.
+        Go by the domain's own ``status``, not by every record reading
+        ``"verified"``.
+        """
         return self._request(
             "POST",
             "/v1/domains/" + quote(str(id), safe="") + "/verify" + _query(_body(params, kwargs)),

@@ -4,6 +4,7 @@ All notable changes to the `mailtea` Python package are documented here.
 
 ## Unreleased
 
+- Added (API): `domains.get`, `domains.create` and `domains.verify` return each DNS record with `found_value` (what Mailtea last found in DNS, or `None`) and `next_step` (one plain sentence, or `None`), and a checked email domain ends its `records` with a `DMARC` record whose `status` is `"recommended"` (never `"pending"`) when none was found. The docstrings say so. Relay `next_step`, never replace an existing DMARC record with the starting value, and do not wait for every record to read `"verified"`: use the domain's own `status`.
 - Changed (API): `posts.send_test` raises on a 403 `test_send_recipient_restricted` when a team in its first 7 days addresses anyone but its verified members, and on a 429 `test_send_rate_limited` past 50 test copies per team in a rolling hour. The docstring says so.
 - Changed: `api_keys.create` documents `permission="drafts_and_templates"`, a `drafts_only` key that can also create, edit and publish templates and never sends.
 
