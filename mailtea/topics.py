@@ -37,6 +37,13 @@ class Topics:
         )
 
     def update(self, id: str, params: Optional[Dict[str, Any]] = None, **kwargs: Any) -> Dict[str, Any]:
+        """Update a topic definition. While a draft, scheduled or sending post
+        carries a public topic, changing its ``visibility`` or
+        ``default_subscription`` fails with a 409
+        :class:`~mailtea.errors.MailteaError` (``code`` ``topic_in_use``) and
+        nothing is changed. Remove the topic from those posts in Mailtea Studio,
+        or wait until they are sent. Renaming it, editing its description and
+        making a private topic public always work."""
         merged = _body(params, kwargs)
         return self._request(
             "PATCH",
@@ -47,6 +54,12 @@ class Topics:
         )
 
     def delete(self, id: str, params: Optional[Dict[str, Any]] = None, **kwargs: Any) -> Dict[str, Any]:
+        """Delete a topic definition. A public topic that a draft, scheduled or
+        sending post carries cannot be deleted: the request fails with a 409
+        :class:`~mailtea.errors.MailteaError` (``code`` ``topic_in_use``) and
+        nothing is deleted. Remove the topic from those posts in Mailtea Studio,
+        or wait until they are sent, first. A private topic can always be
+        deleted."""
         return self._request(
             "DELETE", "/v1/topics/" + quote(str(id), safe="") + _query(_body(params, kwargs))
         )

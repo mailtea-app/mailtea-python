@@ -75,6 +75,30 @@ class TagsTest(unittest.TestCase):
             t.calls[0]["url"], "https://api.mailtea.app/v1/topics/tag_1?publication_id=pub_1"
         )
 
+    def test_delete_and_update_docstrings_say_a_topic_in_use_is_refused(self):
+        from mailtea.topics import Topics
+
+        for method in (Topics.delete, Topics.update):
+            doc = method.__doc__ or ""
+            self.assertIn("topic_in_use", doc)
+            self.assertIn("409", doc)
+            self.assertIn("Mailtea Studio", doc)
+
+    def test_delete_of_a_topic_in_use_raises_with_the_code(self):
+        from mailtea.errors import MailteaError
+
+        body = {
+            "error": 'Topic "VIP" is still on 1 post that is not sent yet: "Draft for VIPs" (draft).',
+            "code": "topic_in_use",
+            "posts": [{"id": "iss_1", "title": "Draft for VIPs", "status": "draft"}],
+        }
+        client, _ = self._client([{"status": 409, "json": body}])
+        with self.assertRaises(MailteaError) as raised:
+            client.topics.delete("tag_1", {"publication_id": "pub_1"})
+        self.assertEqual(raised.exception.status, 409)
+        self.assertEqual(raised.exception.code, "topic_in_use")
+        self.assertIn("Draft for VIPs", str(raised.exception))
+
 
 if __name__ == "__main__":
     unittest.main()

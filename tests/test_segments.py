@@ -105,6 +105,22 @@ class SegmentsTest(unittest.TestCase):
         doc = Segments.delete.__doc__ or ""
         self.assertIn("segment_in_use", doc)
         self.assertIn("409", doc)
+        self.assertIn("issues:read", doc)
+
+    def test_delete_of_a_segment_in_use_raises_with_the_code(self):
+        from mailtea.errors import MailteaError
+
+        # A key that cannot read posts gets the count and no posts list.
+        body = {
+            "error": 'Segment "VIP" is still the audience of 1 post that is not sent yet (a draft, scheduled or sending).',
+            "code": "segment_in_use",
+        }
+        client, _ = self._client([{"status": 409, "json": body}])
+        with self.assertRaises(MailteaError) as raised:
+            client.segments.delete("seg_1", {"publication_id": "pub_1"})
+        self.assertEqual(raised.exception.status, 409)
+        self.assertEqual(raised.exception.code, "segment_in_use")
+        self.assertIn('Segment "VIP"', str(raised.exception))
 
     def test_delete(self):
         client, t = self._client([{"json": {"object": "segment", "id": "seg_1", "deleted": True}}])

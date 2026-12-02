@@ -57,7 +57,10 @@ class Segments:
         targets cannot be deleted: the request fails with a 409
         :class:`~mailtea.errors.MailteaError` (``code`` ``segment_in_use``) and
         nothing is deleted. Point those posts at another segment, or set their
-        ``segment_id`` to ``None``, first."""
+        ``segment_id`` to ``None``, first. The error message names the segment
+        and how many posts are in the way, never the posts. The API's 409 body
+        lists them in ``posts`` only when the key can read posts
+        (``issues:read``)."""
         return self._request(
             "DELETE", "/v1/segments/" + quote(str(id), safe="") + _query(_body(params, kwargs))
         )
