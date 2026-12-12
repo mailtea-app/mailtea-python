@@ -17,7 +17,8 @@ class Domains:
     Every method accepts the payload as a wire-format dict, as keyword
     arguments, or both. Pass ``region`` (fixed at creation), ``tls`` and
     ``tracking_subdomain`` to :meth:`create`; :meth:`list` filters on ``region``
-    and ``status``.
+    and ``status``. On Mailtea Cloud, a ``region`` other than the default (US
+    West) needs a paid plan: a free team gets 402 ``region_requires_paid_plan``.
 
     ``update(id, tracking_subdomain=None)`` removes a tracking subdomain: the
     domain's links go back to being served from the Mailtea host, and links in

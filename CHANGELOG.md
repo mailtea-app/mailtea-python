@@ -2,8 +2,9 @@
 
 All notable changes to the `mailtea` Python package are documented here.
 
-## Unreleased
+## 0.25.0 (2026-12-12)
 
+- Changed (API): on Mailtea Cloud, `domains.create` and `domains.claims.create` in any region other than the default (US West) raise `MailteaError` with status 402 and `code` `region_requires_paid_plan` when the team is not on a paid plan. A domain with no `region` uses the default and is never refused. A free team that already has a domain in another region keeps it, but email sent from it fails with this code until the team is on a paid plan again. The docstring says so.
 - Changed (API): the 409 `segment_in_use` from `segments.delete` lists the posts in the way (`posts` in the response body) only when the key can read posts (`issues:read`). Any other key gets the code and a message that names the segment and how many posts are in the way. The `MailteaError` message never named the posts, so it is unchanged. The docstring says so.
 - Changed (API): `topics.delete` raises `MailteaError` with status 409 and `code` `topic_in_use` when the topic is public and a draft, scheduled or sending post still carries it, and `topics.update` raises the same way when it changes such a topic's `visibility` or `default_subscription`. Nothing is deleted or changed. The message names the posts when the key can read posts, and otherwise gives only their count. Remove the topic from those posts in Mailtea Studio, or wait until they are sent. Before this, deleting or editing such a topic could send those posts to people who unsubscribed from it or never opted in. A private topic is never refused. The docstrings say so.
 - Added (API): `domains.get`, `domains.create` and `domains.verify` return each DNS record with `found_value` (what Mailtea last found in DNS, or `None`) and `next_step` (one plain sentence, or `None`), and a checked email domain ends its `records` with a `DMARC` record whose `status` is `"recommended"` (never `"pending"`) when none was found. The docstrings say so. Relay `next_step`, never replace an existing DMARC record with the starting value, and do not wait for every record to read `"verified"`: use the domain's own `status`.
